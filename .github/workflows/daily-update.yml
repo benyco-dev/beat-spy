@@ -1,0 +1,72 @@
+name: Daily Arena Update (GitHub Pages)
+
+on:
+  schedule:
+    # Mon-Fri 22:00 UTC (after US market close)
+    - cron: "0 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even on US market holidays"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-arena-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Disabled by default on the template repo.
+    # Fork owners: set repository variable ENABLE_DAILY_UPDATE=true to turn on free daily updates.
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_UPDATE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code (main)
+        uses: actions/checkout@v4
+
+      - name: Checkout or initialize gh-pages branch
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages
+            git worktree add _pages origin/gh-pages
+            git -C _pages checkout -B gh-pages origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages _pages
+            mkdir -p _pages/data
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install beat-spy
+        run: pip install --no-cache-dir .
+
+      - name: Update 5 rule tracks & AI holdings
+        env:
+          BEAT_SPY_REPO_URL: https://github.com/${{ github.repository }}
+          FORCE_FLAG: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
+        run: |
+          mkdir -p _pages/data
+          beat-spy update --dir _pages/data --out _pages $FORCE_FLAG
+          touch _pages/.nojekyll
+
+      - name: Commit & push gh-pages
+        run: |
+          cd _pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data.json .nojekyll data/
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "chore: daily arena update ($(date -u +%Y-%m-%d))"
+          git push origin HEAD:gh-pages

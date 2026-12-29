@@ -1,0 +1,12 @@
+{
+  "name": "beat-spy",
+  "description": "Compare buying and holding SPY ($10,000) against 5 famous strategies and a 5-AI-principle investment debate — no extra API key required.",
+  "version": "0.1.0",
+  "author": {
+    "name": "benyco-dev",
+    "url": "https://github.com/benyco-dev"
+  },
+  "homepage": "https://github.com/benyco-dev/beat-spy",
+  "repository": "https://github.com/benyco-dev/beat-spy",
+  "license": "MIT"
+}

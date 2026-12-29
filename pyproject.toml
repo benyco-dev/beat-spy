@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "beat-spy"
+version = "0.1.0"
+description = "Can 5 famous strategies or 5 AI investors beat buying and holding SPY with $10,000?"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "benyco-dev" }]
+keywords = ["finance", "backtest", "paper-trading", "spy", "claude-code", "investing"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "yfinance>=0.2.40",
+    "lxml>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/benyco-dev/beat-spy"
+Repository = "https://github.com/benyco-dev/beat-spy"
+Demo = "https://benyco-dev.github.io/beat-spy/"
+
+[project.scripts]
+beat-spy = "beat_spy.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/beat_spy"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/beat_spy/dashboard/template.html" = "beat_spy/dashboard/template.html"

@@ -1,0 +1,19 @@
+{
+  "name": "beat-spy",
+  "owner": {
+    "name": "benyco-dev",
+    "url": "https://github.com/benyco-dev"
+  },
+  "plugins": [
+    {
+      "name": "beat-spy",
+      "source": "./",
+      "description": "$10,000 paper-trading arena comparing SPY Buy & Hold against 5 famous strategies and 5 AI investment principles (no extra API key needed).",
+      "homepage": "https://github.com/benyco-dev/beat-spy",
+      "license": "MIT",
+      "skills": [
+        "./skills/beat-spy"
+      ]
+    }
+  ]
+}
