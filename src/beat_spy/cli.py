@@ -132,11 +132,12 @@ def build_report(
     univ_tickers = [t for t in sp100 if t in ohlc["Close"].columns]
     univ_ohlc = {k: v[univ_tickers] for k, v in ohlc.items()}
 
-    # 1. Forward arena (rules + AI debate track if present)
+    # 1. Forward arena (SPY benchmark first, then AI 5-investor debate, then remaining rules)
     fwd_tracks, fwd_meta = run_rule_tracks(etf_close, univ_ohlc, start_date=fwd_start, capital=capital, fee=fee)
     ai_track, ai_meta, skills = _build_ai_track(data_dir, ledger, merged_close, capital=capital, fee=fee)
     if ai_track is not None:
-        fwd_tracks.insert(0, ai_track)
+        spy_idx = next((i for i, t in enumerate(fwd_tracks) if t["key"] == "spy"), -1)
+        fwd_tracks.insert(spy_idx + 1, ai_track)
 
     # 2. Historical backtest (rules only — AI excluded to prevent look-ahead bias)
     bt_days = etf_close.index[etf_close.index >= pd.Timestamp(bt_target)]

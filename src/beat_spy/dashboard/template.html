@@ -174,8 +174,8 @@ const DATA = JSON.parse(document.getElementById("beat-spy-data").textContent);
 
 const I18N = {
   ko: {
-    modeForward: "전방 실전 대결 (6트랙)",
-    modeBacktest: "과거 3년 팩트체크 (5트랙)",
+    modeForward: "오늘부터 대결 (6트랙)",
+    modeBacktest: "지난 3년 비교 (5트랙)",
     titleForward: "앞으로 SPY를 이길 수 있을까",
     titleBacktest: "지난 3년, 유명 기법 vs SPY",
     all: "전체 보기",
@@ -184,9 +184,9 @@ const I18N = {
     updated: (t) => `갱신 <b>${t}</b>`,
     demoBanner: (url) => `<strong>고정 샘플 스냅샷</strong> — 이 화면은 beat-spy 실행 예시입니다. 이 저장소를 포크하면 나만의 대시보드가 매일 무료로 자동 갱신됩니다. 매일 실시간으로 쌓이는 실전 기록은 <a href="${esc(url)}" target="_blank" rel="noopener">라이브 검증 대시보드</a>에서 볼 수 있습니다.`,
     disclaimer: "<strong>모의매매·교육 도구이며 투자 권유가 아닙니다.</strong> 실제 주문은 나가지 않습니다. AI 5인 토론은 유명 투자자들의 공개된 투자 원칙만 적용한 것이며 실제 인물의 의견이 아닙니다.",
-    noAiNotice: "AI 5인 토론은 과거 주가를 이미 학습해 백테스트가 무의미하므로, 의도적으로 <strong>전방 실전 대결</strong>에서만 기록합니다. Claude Code에서 <code>beat-spy</code> 스킬로 첫 토론을 실행하면 6번째 트랙이 시작됩니다.",
-    backtestAiCardTitle: "전방 대결 전용",
-    backtestAiCardSub: "과거 주가 선행편향 방지를 위해 백테스트에서 제외했습니다.<br><a href=\"#\" data-go-forward><b>오늘 AI 5인 선정 10종목 &amp; 토론 보기 →</b></a>",
+    noAiNotice: "AI 5인 토론은 과거 주가를 이미 학습해 백테스트가 무의미하므로, 의도적으로 <strong>오늘부터 대결</strong>에서만 기록합니다. Claude Code에서 <code>beat-spy</code> 스킬로 첫 토론을 실행하면 6번째 트랙이 시작됩니다.",
+    backtestAiCardTitle: "오늘부터 대결 전용",
+    backtestAiCardSub: "과거 주가 선행편향 방지를 위해 지난 3년 비교에서 제외했습니다.<br><a href=\"#\" data-go-forward><b>오늘 AI 5인 선정 10종목 &amp; 토론 보기 →</b></a>",
     benchmark: "이겨야 할 기준",
     vsSpy: (d) => `SPY보다 ${d}`,
     maxDd: (v) => `최대 낙폭 ${v}`,
@@ -341,10 +341,14 @@ const box = (id) => document.getElementById(id);
 const urlParams = new URLSearchParams(location.search);
 let lang = urlParams.get("lang") || (navigator.language?.toLowerCase().startsWith("ko") ? "ko" : "en");
 if (!I18N[lang]) lang = "en";
-const forwardDays = Math.max(0, ...(DATA.forward?.tracks || []).map((t) => (t.curve || []).length));
-let mode = urlParams.get("mode") || (forwardDays >= 2 ? "forward" : (DATA.backtest ? "backtest" : "forward"));
+let mode = urlParams.get("mode") || (DATA.forward?.tracks?.length ? "forward" : "backtest");
 if (mode === "backtest" && !DATA.backtest) mode = "forward";
 let currentTrack = "all";
+const TRACK_ORDER = ["spy", "ai", "qqq_10m", "golden_cross", "dual_momentum", "rsi2"];
+const orderTracks = (list) => [...(list || [])].sort((a, b) => {
+  const ia = TRACK_ORDER.indexOf(a.key), ib = TRACK_ORDER.indexOf(b.key);
+  return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+});
 
 const L = () => I18N[lang];
 const bi = (obj) => typeof obj === "string" ? obj : (obj?.[lang] || obj?.en || obj?.ko || "");
@@ -538,7 +542,7 @@ function render() {
   box("mode-backtest").hidden = !DATA.backtest;
 
   const arena = mode === "forward" ? DATA.forward : DATA.backtest;
-  const tracks = arena?.tracks || [];
+  const tracks = orderTracks(arena?.tracks);
   if (currentTrack !== "all" && !tracks.some((t) => t.key === currentTrack)) currentTrack = "all";
 
   box("page-title").textContent = mode === "forward" ? L().titleForward : L().titleBacktest;

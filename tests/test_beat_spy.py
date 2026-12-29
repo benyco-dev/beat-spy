@@ -204,6 +204,8 @@ class TestDebateAndDashboard(unittest.TestCase):
         html = render_html(report)
         self.assertNotIn("</script><img", html)
         self.assertIn("\\u003c/script\\u003e", html)
+        self.assertIn('const TRACK_ORDER = ["spy", "ai"', html)
+        self.assertIn('DATA.forward?.tracks?.length ? "forward" : "backtest"', html)
 
         with tempfile.TemporaryDirectory() as tmp:
             html_path, json_path = write_dashboard(report, Path(tmp))
